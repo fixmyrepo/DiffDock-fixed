@@ -1,0 +1,279 @@
+{
+  "prediction_cmd": "python -m inference --config {config} --protein_ligand_csv {protein_ligand_csv} --out_dir {out_dir}",
+  "conda_env_name": "diffdock",
+  "inputs": [
+    {
+      "name": "config",
+      "flag": "--config",
+      "description": "YAML configuration file with inference parameters",
+      "extension": ".yaml",
+      "required": true,
+      "remote_path": "/home/appuser/DiffDock/default_inference_args.yaml",
+      "input_type": "file",
+      "default": null,
+      "is_output": false,
+      "source": "local",
+      "checkpoint_subpath": ""
+    },
+    {
+      "name": "protein_ligand_csv",
+      "flag": "--protein_ligand_csv",
+      "description": "CSV file with columns: complex_name, protein_path, ligand_description, protein_sequence",
+      "extension": ".csv",
+      "required": true,
+      "remote_path": "/home/appuser/DiffDock/input.csv",
+      "input_type": "file",
+      "default": null,
+      "is_output": false,
+      "source": "local",
+      "checkpoint_subpath": ""
+    },
+    {
+      "name": "out_dir",
+      "flag": "--out_dir",
+      "description": "Directory where prediction outputs will be written",
+      "extension": "",
+      "required": true,
+      "remote_path": "/home/appuser/DiffDock/results",
+      "input_type": "directory",
+      "default": null,
+      "is_output": true,
+      "source": "local",
+      "checkpoint_subpath": ""
+    },
+    {
+      "name": "protein_path",
+      "flag": "--protein_path",
+      "description": "Path to protein PDB file (alternative to CSV input)",
+      "extension": ".pdb",
+      "required": false,
+      "remote_path": "/home/appuser/DiffDock/protein.pdb",
+      "input_type": "file",
+      "default": null,
+      "is_output": false,
+      "source": "local",
+      "checkpoint_subpath": ""
+    },
+    {
+      "name": "ligand_description",
+      "flag": "--ligand_description",
+      "description": "SMILES string or path to ligand file (alternative to CSV input)",
+      "extension": "",
+      "required": false,
+      "remote_path": "",
+      "input_type": "value",
+      "default": "CCCCC(NC(=O)CCC(=O)O)P(=O)(O)OC1=CC=CC=C1",
+      "is_output": false,
+      "source": "local",
+      "checkpoint_subpath": ""
+    },
+    {
+      "name": "protein_sequence",
+      "flag": "--protein_sequence",
+      "description": "Protein sequence for ESMFold (used if protein_path is empty)",
+      "extension": "",
+      "required": false,
+      "remote_path": "",
+      "input_type": "value",
+      "default": null,
+      "is_output": false,
+      "source": "local",
+      "checkpoint_subpath": ""
+    },
+    {
+      "name": "complex_name",
+      "flag": "--complex_name",
+      "description": "Name to save the complex with (alternative to CSV input)",
+      "extension": "",
+      "required": false,
+      "remote_path": "",
+      "input_type": "value",
+      "default": null,
+      "is_output": false,
+      "source": "local",
+      "checkpoint_subpath": ""
+    },
+    {
+      "name": "samples_per_complex",
+      "flag": "--samples_per_complex",
+      "description": "Number of poses to generate per complex",
+      "extension": "",
+      "required": false,
+      "remote_path": "",
+      "input_type": "value",
+      "default": 10,
+      "is_output": false,
+      "source": "local",
+      "checkpoint_subpath": ""
+    },
+    {
+      "name": "save_visualisation",
+      "flag": "--save_visualisation",
+      "description": "Save PDB files with reverse diffusion steps",
+      "extension": "",
+      "required": false,
+      "remote_path": "",
+      "input_type": "bool",
+      "default": false,
+      "is_output": false,
+      "source": "local",
+      "checkpoint_subpath": ""
+    },
+    {
+      "name": "batch_size",
+      "flag": "--batch_size",
+      "description": "Batch size for inference",
+      "extension": "",
+      "required": false,
+      "remote_path": "",
+      "input_type": "value",
+      "default": 10,
+      "is_output": false,
+      "source": "local",
+      "checkpoint_subpath": ""
+    },
+    {
+      "name": "inference_steps",
+      "flag": "--inference_steps",
+      "description": "Number of denoising steps",
+      "extension": "",
+      "required": false,
+      "remote_path": "",
+      "input_type": "value",
+      "default": 20,
+      "is_output": false,
+      "source": "local",
+      "checkpoint_subpath": ""
+    }
+  ],
+  "outputs": [
+    {
+      "name": "docked_structures",
+      "description": "Docked ligand poses ranked by confidence score",
+      "extension": ".sdf",
+      "remote_path": "/home/appuser/DiffDock/results/**/rank*.sdf",
+      "enable_flag": "",
+      "output_type": "file"
+    },
+    {
+      "name": "visualization_pdbs",
+      "description": "PDB files showing reverse diffusion process (optional)",
+      "extension": ".pdb",
+      "remote_path": "/home/appuser/DiffDock/results/**/rank*_reverseprocess.pdb",
+      "enable_flag": "--save_visualisation",
+      "output_type": "file"
+    }
+  ],
+  "checkpoint_url": "https://github.com/gcorso/DiffDock/releases/download/v1.1/diffdock_models.zip",
+  "checkpoint_names": [
+    "diffdock_models.zip"
+  ],
+  "default_checkpoint": "diffdock_models.zip",
+  "example_inputs": {
+    "config": "default_inference_args.yaml",
+    "protein_ligand_csv": "data/protein_ligand_example.csv"
+  },
+  "sync_patterns": [
+    "**/*.py",
+    "*.yaml",
+    "*.toml",
+    "data/**",
+    "datasets/**",
+    "utils/**"
+  ],
+  "setup_method": "docker",
+  "repo_install_cmd": null,
+  "checkpoint_download_cmd": "mkdir -p workdir/diffdock_models && python -c \"import urllib.request, sys, zipfile, os\\ndef progress(count, block_size, total_size):\\n    percent = int(count * block_size * 100 / total_size)\\n    if count % 100 == 0: print(f'Downloading: {percent}%', flush=True)\\nurllib.request.urlretrieve('https://github.com/gcorso/DiffDock/releases/download/v1.1/diffdock_models.zip', '/tmp/diffdock_models.zip', progress)\\nprint('Download complete', flush=True)\\nprint('Extracting archive...', flush=True)\\nwith zipfile.ZipFile('/tmp/diffdock_models.zip', 'r') as zip_ref:\\n    zip_ref.extractall('workdir/diffdock_models')\\nos.remove('/tmp/diffdock_models.zip')\\nprint('Extraction complete', flush=True)\" ",
+  "special_pip_commands": [],
+  "docker_image": "rbgcsail/diffdock",
+  "docker_working_dir": "/home/appuser/DiffDock",
+  "environment_file": "environment.yml",
+  "setup_script": null,
+  "conda_packages": [
+    "python=3.9",
+    "pytorch=1.13",
+    "pytorch-cuda=11.7",
+    "pyg=2.2.0",
+    "biopython=1.81",
+    "rdkit=2023.03.2",
+    "e3nn=0.5.1",
+    "spyrmsd=0.6.1",
+    "pandas",
+    "biopandas",
+    "imageio",
+    "py3Dmol",
+    "scipy",
+    "pyyaml",
+    "matplotlib",
+    "prody",
+    "networkx",
+    "fair-esm"
+  ],
+  "pip_packages": [],
+  "conda_channels": "pyg pytorch nvidia conda-forge",
+  "conda_protected": [
+    "pytorch",
+    "pytorch-cuda",
+    "pyg"
+  ],
+  "system_packages": [
+    "unzip",
+    "wget"
+  ],
+  "environment_variables": {
+    "HF_HOME": "/mnt/cache/huggingface",
+    "TORCH_HOME": "/mnt/cache/torch",
+    "XDG_CACHE_HOME": "/mnt/cache",
+    "PIP_CACHE_DIR": "/mnt/cache/pip",
+    "UV_CACHE_DIR": "/mnt/cache/uv",
+    "TRANSFORMERS_CACHE": "/mnt/cache/huggingface",
+    "HF_DATASETS_CACHE": "/mnt/cache/huggingface/datasets",
+    "HUGGINGFACE_HUB_CACHE": "/mnt/cache/huggingface/hub"
+  },
+  "gpu_required": true,
+  "gpu_type": "CUDA-capable (CUDA 11.7.1)",
+  "notes": "DiffDock uses pre-built Docker image rbgcsail/diffdock based on CUDA 11.7.1. Models are automatically downloaded from GitHub releases. The Dockerfile uses nvidia/cuda:11.7.1-cudnn8-runtime-ubuntu22.04 as base image. Requires GPU for inference. Environment setup uses conda with PyTorch Geometric (pyg) and CUDA toolkit.",
+  "script_path": null,
+  "foundation_packages": [],
+  "stable_packages": [
+    "python=3.9",
+    "pytorch=1.13",
+    "pytorch-cuda=11.7",
+    "pyg=2.2.0",
+    "biopython=1.81",
+    "rdkit=2023.03.2",
+    "e3nn=0.5.1",
+    "spyrmsd=0.6.1",
+    "pandas",
+    "biopandas",
+    "imageio",
+    "py3Dmol",
+    "scipy",
+    "pyyaml",
+    "matplotlib",
+    "prody",
+    "networkx",
+    "fair-esm"
+  ],
+  "runtime_packages": [],
+  "_fallbacks": {
+    "fallbacks_used": [
+      "phase2_extraction",
+      "fields_defaulted"
+    ],
+    "warnings": [
+      "phase2_extraction: Phase 1 exploration failed to produce JSON; Phase 2 forced extraction succeeded",
+      "fields_defaulted: These fields were not found by analysis and defaulted: script_path"
+    ]
+  },
+  "_fallback_info": {
+    "fallbacks_used": [
+      "phase2_extraction",
+      "fields_defaulted"
+    ],
+    "warnings": [
+      "phase2_extraction: Phase 1 exploration failed to produce JSON; Phase 2 forced extraction succeeded",
+      "fields_defaulted: These fields were not found by analysis and defaulted: script_path"
+    ]
+  }
+}
